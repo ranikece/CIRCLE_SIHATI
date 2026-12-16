@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SI-HATI - Dashboard Admin</title>
+  <link rel="stylesheet" href="../../assets/css/style.css"/>
+</head>
+<body>
+
+<div class="navbar-top"></div>
+<nav class="navbar">
+<div class="navbar-brand">
+  <img src="../../assets/Image/logo.png" alt="Logo SI-HATI" style="width:40px; height:40px; object-fit:contain;" />
+  <span class="brand-name">SI-HATI</span>
+</div>
+
+  <ul class="nav-menu">
+    <li><a href="index.html" class="nav-link">Beranda</a></li>
+    <li><a href="about.html" class="nav-link">About Mental Health</a></li>
+    <li><a href="info-kegiatan.html" class="nav-link">Info Kegiatan</a></li>
+    <li><a href="admin-dashboard.html" class="nav-link active">Admin</a></li>
+  </ul>
+  <div id="nav-auth-area"></div>
+</nav>
+
+<section class="hero">
+  <p class="hero-tag">Dashboard Admin</p>
+  <h1>Kelola Konten SI-HATI</h1>
+  <p>Area admin untuk memperbarui info kegiatan yang terhubung langsung ke database.</p>
+</section>
+<div class="breadcrumb">Beranda &raquo; <span>Dashboard Admin</span></div>
+
+<div class="container">
+  <div class="admin-tabs">
+    <button class="admin-tab active" onclick="switchAdminTab(this, 'kegiatanPanel')">Edit Info Kegiatan</button>
+  </div>
+
+  <section class="admin-panel active" id="kegiatanPanel">
+    <div class="admin-grid">
+      <div class="admin-box">
+        <h2>Form Kegiatan</h2>
+        <form class="admin-form" id="kegiatanForm">
+          <input type="hidden" id="kegiatanId"/>
+          <div class="admin-field">
+            <label for="kegiatanTitle">Judul</label>
+            <input type="text" id="kegiatanTitle" required/>
+          </div>
+          <div class="admin-form-row">
+            <div class="admin-field">
+              <label for="kegiatanCategory">Kategori</label>
+              <select id="kegiatanCategory">
+                <option value="webinar">Webinar</option>
+                <option value="workshop">Workshop</option>
+                <option value="seminar">Seminar</option>
+                <option value="komunitas">Komunitas</option>
+              </select>
+            </div>
+            <div class="admin-field">
+              <label for="kegiatanStatus">Status</label>
+              <select id="kegiatanStatus">
+                <option value="published">Published</option>
+                <option value="draft">Draft</option>
+              </select>
+            </div>
+          </div>
+          <div class="admin-form-row">
+            <div class="admin-field">
+              <label for="kegiatanDate">Tanggal Data</label>
+              <input type="date" id="kegiatanDate"/>
+            </div>
+            <div class="admin-field">
+              <label for="kegiatanDateLabel">Label Tanggal</label>
+              <input type="text" id="kegiatanDateLabel" placeholder="Contoh: 22 Mei 2026" required/>
+            </div>
+          </div>
+          <div class="admin-form-row">
+            <div class="admin-field">
+              <label for="kegiatanStartTime">Jam Mulai</label>
+              <input type="time" id="kegiatanStartTime"/>
+            </div>
+            <div class="admin-field">
+              <label for="kegiatanEndTime">Jam Selesai</label>
+              <input type="time" id="kegiatanEndTime"/>
+            </div>
+          </div>
+          <div class="admin-field">
+            <label for="kegiatanTimeLabel">Label Waktu</label>
+            <input type="text" id="kegiatanTimeLabel" placeholder="Contoh: 09.00 - 12.00 WIB" required/>
+          </div>
+          <div class="admin-field">
+            <label for="kegiatanLocation">Lokasi</label>
+            <input type="text" id="kegiatanLocation" required/>
+          </div>
+          <div class="admin-form-row">
+            <div class="admin-field">
+              <label for="kegiatanMode">Mode</label>
+              <select id="kegiatanMode">
+                <option value="online">Online</option>
+                <option value="offline">Offline</option>
+                <option value="hybrid">Hybrid</option>
+              </select>
+            </div>
+            <div class="admin-field">
+              <label for="kegiatanBanner">Warna Banner</label>
+              <select id="kegiatanBanner">
+                <option value="eb-green">Green</option>
+                <option value="eb-teal">Teal</option>
+                <option value="eb-amber">Amber</option>
+                <option value="eb-blue">Blue</option>
+                <option value="eb-rose">Rose</option>
+                <option value="eb-purple">Purple</option>
+              </select>
+            </div>
+          </div>
+          <div class="admin-form-row">
+            <div class="admin-field">
+              <label for="kegiatanQuota">Kuota</label>
+              <input type="number" id="kegiatanQuota" min="0" value="0"/>
+            </div>
+            <div class="admin-field">
+              <label for="kegiatanRegistered">Terdaftar</label>
+              <input type="number" id="kegiatanRegistered" min="0" value="0"/>
+            </div>
+          </div>
+          <div class="admin-field">
+            <label for="kegiatanDescription">Deskripsi</label>
+            <textarea id="kegiatanDescription" required></textarea>
+          </div>
+          <div class="admin-actions">
+            <button type="submit" class="btn btn-solid">Simpan</button>
+            <button type="button" class="btn btn-outline" onclick="resetKegiatanForm()">Reset</button>
+          </div>
+          <div class="admin-message" id="kegiatanMessage"></div>
+        </form>
+      </div>
+
+      <div class="admin-box">
+        <h2>Data Kegiatan</h2>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Judul</th>
+                <th>Kategori</th>
+                <th>Tanggal</th>
+                <th>Lokasi</th>
+                <th>Kuota</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="kegiatanTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+</div>
+
+<footer class="footer">
+  <div><div class="footer-brand">SI-HATI</div><p>&copy; 2026 Sistem Informasi Kesehatan Mental Terintegrasi</p></div>
+  <div class="footer-links"><a href="index.html">Beranda</a><a href="info-kegiatan.html">Info Kegiatan</a><a href="#">Kontak</a></div>
+</footer>
+
+<div class="toast" id="toast"></div>
+<script src="../../assets/js/script.js"></script>
+<script>
+  var kegiatanRows = [];
+
+  document.addEventListener("DOMContentLoaded", function() {
+    bootstrapAdmin();
+    document.getElementById("kegiatanForm").addEventListener("submit", saveKegiatan);
+  });
+
+  function bootstrapAdmin() {
+    fetch("../../controller/auth/me.php", { credentials: "same-origin" })
+      .then(function(res) { return res.json(); })
+      .then(function(payload) {
+        if (!payload.authenticated || !payload.user || payload.user.role !== "admin") {
+          localStorage.setItem("sihati_redirect", "admin-dashboard.html");
+          window.location.href = "login.html";
+          return;
+        }
+
+        sessionSave(payload.user.email, payload.user.username, payload.user.role, payload.user.id);
+        renderNavbar();
+        loadKegiatanAdmin();
+      })
+      .catch(function() {
+        localStorage.setItem("sihati_redirect", "admin-dashboard.html");
+        window.location.href = "login.html";
+      });
+  }
+
+  function switchAdminTab(btn, panelId) {
+    document.querySelectorAll(".admin-tab").forEach(function(tab) { tab.classList.remove("active"); });
+    document.querySelectorAll(".admin-panel").forEach(function(panel) { panel.classList.remove("active"); });
+    btn.classList.add("active");
+    document.getElementById(panelId).classList.add("active");
+  }
+
+  function loadKegiatanAdmin() {
+    fetch("../../controller/kegiatan/list.php?all=1", { credentials: "same-origin" })
+      .then(handleApiResponse)
+      .then(function(payload) {
+        kegiatanRows = payload.data || [];
+        renderKegiatanTable();
+      })
+      .catch(function(err) {
+        setMessage("kegiatanMessage", err.message || "Gagal memuat data kegiatan.");
+      });
+  }
+
+  function renderKegiatanTable() {
+    var body = document.getElementById("kegiatanTableBody");
+    if (!kegiatanRows.length) {
+      body.innerHTML = '<tr><td colspan="7">Belum ada data kegiatan.</td></tr>';
+      return;
+    }
+
+    body.innerHTML = kegiatanRows.map(function(item) {
+      return '<tr>' +
+        '<td>' + escapeHtml(item.title) + '</td>' +
+        '<td>' + escapeHtml(capitalize(item.category)) + '</td>' +
+        '<td>' + escapeHtml(item.date_label) + '<br/><span class="event-slots">' + escapeHtml(item.time_label) + '</span></td>' +
+        '<td>' + escapeHtml(item.location) + '</td>' +
+        '<td>' + Number(item.registered_count || 0) + ' / ' + Number(item.quota || 0) + '</td>' +
+        '<td><span class="status-pill ' + escapeHtml(item.status) + '">' + escapeHtml(item.status) + '</span></td>' +
+        '<td><div class="table-actions">' +
+          '<button class="btn btn-outline btn-sm" onclick="editKegiatan(' + Number(item.id) + ')">Edit</button>' +
+          '<button class="btn btn-danger btn-sm" onclick="deleteKegiatan(' + Number(item.id) + ')">Hapus</button>' +
+        '</div></td>' +
+      '</tr>';
+    }).join("");
+  }
+
+  function saveKegiatan(e) {
+    e.preventDefault();
+
+    var payload = {
+      id: document.getElementById("kegiatanId").value,
+      title: document.getElementById("kegiatanTitle").value.trim(),
+      category: document.getElementById("kegiatanCategory").value,
+      status: document.getElementById("kegiatanStatus").value,
+      event_date: document.getElementById("kegiatanDate").value,
+      date_label: document.getElementById("kegiatanDateLabel").value.trim(),
+      start_time: document.getElementById("kegiatanStartTime").value,
+      end_time: document.getElementById("kegiatanEndTime").value,
+      time_label: document.getElementById("kegiatanTimeLabel").value.trim(),
+      location: document.getElementById("kegiatanLocation").value.trim(),
+      mode: document.getElementById("kegiatanMode").value,
+      banner_class: document.getElementById("kegiatanBanner").value,
+      quota: document.getElementById("kegiatanQuota").value,
+      registered_count: document.getElementById("kegiatanRegistered").value,
+      description: document.getElementById("kegiatanDescription").value.trim()
+    };
+
+    apiPost("../../controller/kegiatan/save.php", payload)
+      .then(function(res) {
+        setMessage("kegiatanMessage", res.message);
+        showToast(res.message);
+        resetKegiatanForm();
+        loadKegiatanAdmin();
+      })
+      .catch(function(err) {
+        setMessage("kegiatanMessage", err.message || "Data kegiatan gagal disimpan.");
+      });
+  }
+
+  function editKegiatan(id) {
+    var item = kegiatanRows.find(function(row) { return Number(row.id) === Number(id); });
+    if (!item) return;
+
+    document.getElementById("kegiatanId").value = item.id || "";
+    document.getElementById("kegiatanTitle").value = item.title || "";
+    document.getElementById("kegiatanCategory").value = item.category || "webinar";
+    document.getElementById("kegiatanStatus").value = item.status || "published";
+    document.getElementById("kegiatanDate").value = item.event_date || "";
+    document.getElementById("kegiatanDateLabel").value = item.date_label || "";
+    document.getElementById("kegiatanStartTime").value = trimTime(item.start_time);
+    document.getElementById("kegiatanEndTime").value = trimTime(item.end_time);
+    document.getElementById("kegiatanTimeLabel").value = item.time_label || "";
+    document.getElementById("kegiatanLocation").value = item.location || "";
+    document.getElementById("kegiatanMode").value = item.mode || "online";
+    document.getElementById("kegiatanBanner").value = item.banner_class || "eb-green";
+    document.getElementById("kegiatanQuota").value = item.quota || 0;
+    document.getElementById("kegiatanRegistered").value = item.registered_count || 0;
+    document.getElementById("kegiatanDescription").value = item.description || "";
+    setMessage("kegiatanMessage", "Mode edit: " + item.title);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function deleteKegiatan(id) {
+    if (!confirm("Hapus data kegiatan ini?")) return;
+
+    apiPost("../../controller/kegiatan/delete.php", { id: id })
+      .then(function(res) {
+        showToast(res.message);
+        loadKegiatanAdmin();
+      })
+      .catch(function(err) {
+        setMessage("kegiatanMessage", err.message || "Data kegiatan gagal dihapus.");
+      });
+  }
+
+  function resetKegiatanForm() {
+    document.getElementById("kegiatanForm").reset();
+    document.getElementById("kegiatanId").value = "";
+    document.getElementById("kegiatanQuota").value = 0;
+    document.getElementById("kegiatanRegistered").value = 0;
+    setMessage("kegiatanMessage", "");
+  }
+
+  function setMessage(id, message) {
+    document.getElementById(id).textContent = message || "";
+  }
+
+  function trimTime(value) {
+    return value ? String(value).slice(0, 5) : "";
+  }
+
+  function capitalize(value) {
+    value = String(value || "");
+    return value.charAt(0).toUpperCase() + value.slice(1);
+  }
+
+  function formatDate(value) {
+    if (!value) return "-";
+    var date = new Date(String(value).replace(" ", "T"));
+    if (isNaN(date.getTime())) return value;
+    return date.toLocaleDateString("id-ID");
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+</script>
+</body>
+</html>

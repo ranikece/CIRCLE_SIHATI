@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SI-HATI — E-Diary</title>
+  <link rel="stylesheet" href="../../assets/css/style.css"/>
+</head>
+<body>
+
+<div class="navbar-top"></div>
+<nav class="navbar">
+<div class="navbar-brand">
+  <img src="../../assets/Image/logo.png" alt="Logo SI-HATI" style="width:40px; height:40px; object-fit:contain;" />
+  <span class="brand-name">SI-HATI</span>
+</div>
+
+  <ul class="nav-menu">
+    <li><a href="index.html" class="nav-link">Beranda</a></li>
+    <li><a href="about.html" class="nav-link">About Mental Health</a></li>
+    <li><a href="relaksasi.html" class="nav-link">Relaksasi Mandiri</a></li>
+    <li><a href="ediary.html" class="nav-link active">E-Diary</a></li>
+    <li><a href="info-kegiatan.html" class="nav-link">Info Kegiatan</a></li>
+    <li><a href="kontak-darurat.html" class="nav-link">Kontak Darurat</a></li>
+  </ul>
+  <div id="nav-auth-area"></div>
+</nav>
+
+<section class="hero">
+  <p class="hero-tag">E-Diary</p>
+  <h1>Jurnal Harian Digitalmu</h1>
+  <p>Catat perasaan dan pengalamanmu setiap hari. Menulis jurnal terbukti membantu mengelola emosi dan meningkatkan kesadaran diri.</p>
+</section>
+<div class="breadcrumb">Beranda &raquo; <span>E-Diary</span></div>
+
+<div class="container">
+  <div class="diary-layout">
+    <!-- FORM TULIS -->
+    <div>
+      <div class="diary-form-box">
+        <h2>Tulis Catatan Baru</h2>
+
+        <div class="form-field">
+          <label>Tanggal</label>
+          <input type="date" id="diaryDate"/>
+        </div>
+        <div class="form-field">
+          <label>Judul</label>
+          <input type="text" id="diaryTitle" placeholder="Judul catatan harianmu..."/>
+        </div>
+        <div class="form-field">
+          <label>Bagaimana perasaanmu hari ini?</label>
+          <div class="mood-row" id="moodRow">
+            <button type="button" class="mood-btn" onclick="selectMood(this,'senang','Senang')" title="Senang">Senang</button>
+            <button type="button" class="mood-btn" onclick="selectMood(this,'tenang','Tenang')" title="Tenang">Tenang</button>
+            <button type="button" class="mood-btn" onclick="selectMood(this,'biasa','Biasa')" title="Biasa">Biasa</button>
+            <button type="button" class="mood-btn" onclick="selectMood(this,'sedih','Sedih')" title="Sedih">Sedih</button>
+            <button type="button" class="mood-btn" onclick="selectMood(this,'cemas','Cemas')" title="Cemas">Cemas</button>
+            <button type="button" class="mood-btn" onclick="selectMood(this,'marah','Marah')" title="Marah">Marah</button>
+            <button type="button" class="mood-btn" onclick="selectMood(this,'lelah','Lelah')" title="Lelah">Lelah</button>
+          </div>
+        </div>
+        <div class="form-field">
+          <label>Ceritakan harimu</label>
+          <textarea id="diaryContent" placeholder="Tuliskan apa yang kamu rasakan, pikirkan, atau alami hari ini..."></textarea>
+        </div>
+        <button class="btn-save" onclick="saveDiary()">Simpan Catatan</button>
+      </div>
+    </div>
+
+    <!-- RIWAYAT -->
+    <div class="diary-history">
+      <h2>Riwayat Catatan</h2>
+      <div class="filter-row">
+        <span>Filter mood:</span>
+        <button class="filter-btn active" onclick="filterDiary(this,'all')">Semua</button>
+        <button class="filter-btn" onclick="filterDiary(this,'senang')">Senang</button>
+        <button class="filter-btn" onclick="filterDiary(this,'tenang')">Tenang</button>
+        <button class="filter-btn" onclick="filterDiary(this,'biasa')">Biasa</button>
+        <button class="filter-btn" onclick="filterDiary(this,'sedih')">Sedih</button>
+        <button class="filter-btn" onclick="filterDiary(this,'cemas')">Cemas</button>
+        <button class="filter-btn" onclick="filterDiary(this,'marah')">Marah</button>
+        <button class="filter-btn" onclick="filterDiary(this,'lelah')">Lelah</button>
+      </div>
+      <div class="diary-count" id="diaryCount"></div>
+      <div id="diaryList"></div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div><div class="footer-brand">SI-HATI</div><p>&copy; 2026 Sistem Informasi Kesehatan Mental Terintegrasi</p></div>
+  <div class="footer-links"><a href="index.html">Beranda</a><a href="about.html">About</a><a href="#">Kontak</a></div>
+</footer>
+
+<div class="toast" id="toast"></div>
+<script src="../../assets/js/script.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    requireLogin();
+    var today = new Date().toISOString().split("T")[0];
+    document.getElementById("diaryDate").value = today;
+    loadDiary("all");
+  });
+
+  var selectedMood = "";
+  var selectedMoodLabel = "";
+  var currentFilter = "all";
+  var diaryEntries = [];
+
+  function selectMood(btn, mood, label) {
+    document.querySelectorAll(".mood-btn").forEach(function(b){ b.classList.remove("selected"); });
+    btn.classList.add("selected");
+    selectedMood = mood;
+    selectedMoodLabel = label;
+  }
+
+  function saveDiary() {
+    var date    = document.getElementById("diaryDate").value;
+    var title   = document.getElementById("diaryTitle").value.trim();
+    var content = document.getElementById("diaryContent").value.trim();
+
+    if (!date)    { showToast("Pilih tanggal terlebih dahulu."); return; }
+    if (!title)   { showToast("Judul tidak boleh kosong."); return; }
+    if (!content) { showToast("Isi catatan tidak boleh kosong."); return; }
+    if (!selectedMood) { showToast("Pilih mood harianmu."); return; }
+
+    apiPost("../../controller/diary/save.php", {
+      date: date,
+      title: title,
+      content: content,
+      mood: selectedMood,
+      moodLabel: selectedMoodLabel
+    })
+      .then(function(res) {
+        document.getElementById("diaryTitle").value = "";
+        document.getElementById("diaryContent").value = "";
+        document.querySelectorAll(".mood-btn").forEach(function(b){ b.classList.remove("selected"); });
+        selectedMood = ""; selectedMoodLabel = "";
+        showToast(res.message || "Catatan berhasil disimpan!");
+        loadDiary(currentFilter);
+      })
+      .catch(function(err) {
+        showToast(err.message || "Catatan gagal disimpan.");
+      });
+  }
+
+  function loadDiary(filter) {
+    currentFilter = filter;
+    fetch("../../controller/diary/list.php", { credentials: "same-origin" })
+      .then(handleApiResponse)
+      .then(function(payload) {
+        diaryEntries = payload.data || [];
+        renderDiary(filter);
+      })
+      .catch(function(err) {
+        showToast(err.message || "Gagal memuat catatan.");
+      });
+  }
+
+  function renderDiary(filter) {
+    currentFilter = filter;
+    var filtered = filter === "all" ? diaryEntries : diaryEntries.filter(function(e){
+      return normalizeMoodCode(e.mood, e.mood_label) === filter;
+    });
+
+    var list = document.getElementById("diaryList");
+    var count = document.getElementById("diaryCount");
+    count.textContent = filtered.length + " catatan ditemukan";
+
+    if (filtered.length === 0) {
+      list.innerHTML = '<div class="diary-empty">Belum ada catatan. Mulai tulis harimu!</div>';
+      return;
+    }
+
+    list.innerHTML = filtered.map(function(e) {
+      var d = new Date(e.diary_date || e.date);
+      var dateStr = d.toLocaleDateString("id-ID", { weekday:"long", year:"numeric", month:"long", day:"numeric" });
+      var moodLabel = normalizeMoodLabel(e.mood, e.mood_label);
+      return '<div class="diary-item">' +
+        '<div class="diary-item-header">' +
+          '<span class="diary-item-mood">' + escapeHtml(moodLabel) + '</span>' +
+          '<div class="diary-item-meta">' +
+            '<div class="diary-item-title">' + escapeHtml(e.title) + '</div>' +
+            '<div class="diary-item-date">' + escapeHtml(dateStr) + ' &bull; ' + escapeHtml(moodLabel) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="diary-item-body">' + escapeHtml(e.content) + '</div>' +
+        '<div class="diary-hash">Hash: ' + escapeHtml((e.content_hash || '').slice(0, 18)) + '...</div>' +
+        '<button class="diary-item-delete" onclick="deleteDiary(' + Number(e.id) + ')" title="Hapus">&times;</button>' +
+      '</div>';
+    }).join("");
+  }
+
+  function normalizeMoodCode(mood, label) {
+    var raw = String(mood || "").toLowerCase();
+    return raw || String(label || "").toLowerCase() || "biasa";
+  }
+
+  function normalizeMoodLabel(mood, label) {
+    if (label) return label;
+    var labels = {
+      senang: "Senang", tenang: "Tenang", biasa: "Biasa", sedih: "Sedih",
+      cemas: "Cemas", marah: "Marah", lelah: "Lelah"
+    };
+    return labels[normalizeMoodCode(mood, label)] || "Biasa";
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function deleteDiary(id) {
+    if (!confirm("Hapus catatan ini?")) return;
+    apiPost("../../controller/diary/delete.php", { id: id })
+      .then(function(res) {
+        showToast(res.message || "Catatan dihapus.");
+        loadDiary(currentFilter);
+      })
+      .catch(function(err) {
+        showToast(err.message || "Catatan gagal dihapus.");
+      });
+  }
+
+  function filterDiary(btn, filter) {
+    document.querySelectorAll(".filter-btn").forEach(function(b){ b.classList.remove("active"); });
+    btn.classList.add("active");
+    renderDiary(filter);
+  }
+</script>
+</body>
+</html>
