@@ -1,0 +1,39 @@
+
+services:
+  web:
+    build: .
+    container_name: sihati_web
+    ports:
+      - "5500:80"
+    environment:
+      SIHATI_DB_HOST: db
+      SIHATI_DB_PORT: 3306
+      SIHATI_DB_NAME: ${SIHATI_DB_NAME}
+      SIHATI_DB_USER: ${SIHATI_DB_USER}
+      SIHATI_DB_PASS: ${SIHATI_DB_PASS}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - .:/var/www/html
+
+  db:
+    image: mysql:8.0
+    container_name: sihati_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${SIHATI_DB_PASS}
+      MYSQL_DATABASE: ${SIHATI_DB_NAME}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./si_hati.sql:/docker-entrypoint-initdb.d/si_hati.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${SIHATI_DB_PASS}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mysql_data:
